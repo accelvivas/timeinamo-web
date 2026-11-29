@@ -1,5 +1,6 @@
 import { RefreshCw, X } from 'lucide-react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import { Button } from './ui/Button'
 
 export function PwaUpdateNotice() {
   const {
@@ -16,10 +17,10 @@ export function PwaUpdateNotice() {
         <p>Save any work before refreshing to use the latest version.</p>
       </div>
       <div className="update-notice__actions">
-        <button className="button button--primary" type="button" onClick={() => updateServiceWorker(true)}>
+        <Button variant="primary" onClick={() => updateServiceWorker(true)}>
           <RefreshCw aria-hidden="true" size={16} />
           Update
-        </button>
+        </Button>
         <button className="icon-button" type="button" onClick={() => setNeedRefresh(false)} aria-label="Dismiss update">
           <X aria-hidden="true" size={18} />
         </button>

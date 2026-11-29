@@ -5,7 +5,8 @@ export function NotFoundPage() {
     <section className="not-found">
       <p className="eyebrow">404</p>
       <h1>Page not found</h1>
-      <Link className="text-link" to="/">Return to TimeInamo</Link>
+      <p>The requested TimeInamo page does not exist.</p>
+      <Link className="text-link" to="/">Return home</Link>
     </section>
   )
 }

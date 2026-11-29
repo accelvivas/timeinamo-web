@@ -6,8 +6,8 @@ export type LocalTime = string
 export interface Profile {
   id: EntityId
   fullName: string
-  companyName: string
-  department: string
+  companyName?: string
+  department?: string
   createdAt: ISODateTime
   updatedAt: ISODateTime
 }
@@ -16,16 +16,24 @@ export interface WorkSettings {
   id: EntityId
   profileId: EntityId
   requiredHours: number
-  internshipStartDate: ISODate
+  internshipStartDate?: ISODate
   workStart: LocalTime
   workEnd: LocalTime
   workingDays: number[]
   defaultBreakMinutes: number
+  breakPolicy?: BreakPolicy
   timezone: string
 }
 
+export type BreakPolicy = 'none' | 'fixed-30' | 'fixed-60' | 'custom'
+
 export type AttendanceStatus = 'in-progress' | 'completed'
 export type AttendanceSource = 'timer' | 'manual'
+export type BreakDeductionMode = 'tracked' | 'configured'
+export type AttendanceReviewFlag =
+  | 'wall-clock-discontinuity'
+  | 'time-out-before-time-in'
+  | 'invalid-timestamp'
 
 export interface AttendanceSession {
   id: EntityId
@@ -37,6 +45,22 @@ export interface AttendanceSession {
   status: AttendanceStatus
   source: AttendanceSource
   isAdjusted: boolean
+  reviewFlags?: AttendanceReviewFlag[]
+  breakDeductionMode?: BreakDeductionMode
+  reviewedAt?: ISODateTime
+}
+
+export type BreakEventStatus = 'open' | 'closed'
+export type BreakReviewFlag = 'end-before-start' | 'missing-end-time' | 'outside-session'
+
+export interface BreakEvent {
+  id: EntityId
+  attendanceSessionId: EntityId
+  startTime: ISODateTime
+  endTime?: ISODateTime
+  status: BreakEventStatus
+  reviewFlags?: BreakReviewFlag[]
+  resolvedAt?: ISODateTime
 }
 
 export type AttendanceCorrectionValues = Partial<

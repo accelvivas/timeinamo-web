@@ -1,8 +1,15 @@
-export function Brand() {
+import { Link } from 'react-router-dom'
+
+export function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <a className="brand" href="/" aria-label="TimeInamo home">
+    <Link className="brand" to="/" aria-label="TimeInamo home">
       <img className="brand__logo" src="/icons/timeinamo-96.png" alt="" />
-      <span className="brand__name">TimeInamo</span>
-    </a>
+      {!compact && (
+        <span className="brand__text">
+          <span className="brand__name">TimeInamo</span>
+          <span className="brand__tagline">Track Time. Record Progress.</span>
+        </span>
+      )}
+    </Link>
   )
 }
