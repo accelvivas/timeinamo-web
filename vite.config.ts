@@ -8,12 +8,31 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(packageJson.version),
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('react-dom') || id.includes('react-router') || id.includes('/react/')) {
+            return 'react-vendor'
+          }
+          if (id.includes('dexie')) return 'dexie'
+          if (id.includes('zod') || id.includes('react-hook-form') || id.includes('@hookform')) {
+            return 'forms-validation'
+          }
+          if (id.includes('lucide-react')) return 'icons'
+          return undefined
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: [
+        'theme-init.js',
         'timeinamo-logo.png',
         'timeinamo-icon.png',
         'icons/timeinamo-96.png',

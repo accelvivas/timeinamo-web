@@ -146,42 +146,43 @@ export function PrivacyLockSection({ appSettings }: PrivacyLockSectionProps) {
         </span>
       </div>
 
-      {notice && (
-        <p className="attendance-success" role="status">
-          <CheckCircle2 aria-hidden="true" />
-          <span>{notice}</span>
-        </p>
-      )}
-      {error && (
-        <p className="attendance-error" role="alert">
-          <AlertTriangle aria-hidden="true" />
-          <span>{error}</span>
-        </p>
-      )}
+      <div className="privacy-lock-body">
+        {notice && (
+          <p className="attendance-success" role="status">
+            <CheckCircle2 aria-hidden="true" />
+            <span>{notice}</span>
+          </p>
+        )}
+        {error && (
+          <p className="attendance-error" role="alert">
+            <AlertTriangle aria-hidden="true" />
+            <span>{error}</span>
+          </p>
+        )}
 
-      {!cryptoSupported && (
-        <p className="settings-policy-note" role="alert">
-          <AlertTriangle aria-hidden="true" />
-          <span>
-            Web Crypto API is unavailable in this browser context (for example, an insecure HTTP
-            origin), so local PIN hashing cannot be enabled here.
-          </span>
-        </p>
-      )}
+        {!cryptoSupported && (
+          <p className="settings-policy-note" role="alert">
+            <AlertTriangle aria-hidden="true" />
+            <span>
+              Web Crypto API is unavailable in this browser context (for example, an insecure HTTP
+              origin), so local PIN hashing cannot be enabled here.
+            </span>
+          </p>
+        )}
 
-      <div className="settings-toggle-row">
-        <label className="settings-checkbox-label">
-          <input
-            type="checkbox"
-            checked={hideProfile}
-            onChange={(event) => void handleToggleHideProfile(event.target.checked)}
-          />
-          <span>
-            <strong>Hide personal name on Dashboard greeting</strong>
-            <small>Shows a generic greeting instead of your name for shoulder-surfing privacy.</small>
-          </span>
-        </label>
-      </div>
+        <div className="settings-toggle-row">
+          <label className="settings-checkbox-label">
+            <input
+              type="checkbox"
+              checked={hideProfile}
+              onChange={(event) => void handleToggleHideProfile(event.target.checked)}
+            />
+            <span>
+              <strong>Hide personal name on Dashboard greeting</strong>
+              <small>Shows a generic greeting instead of your name for shoulder-surfing privacy.</small>
+            </span>
+          </label>
+        </div>
 
       {isEnabled && panelMode === 'idle' && (
         <div className="privacy-lock-controls">
@@ -377,16 +378,17 @@ export function PrivacyLockSection({ appSettings }: PrivacyLockSectionProps) {
         </div>
       )}
 
-      <p className="settings-policy-note">
-        <Shield aria-hidden="true" />
-        <span>
-          <strong>Honest privacy disclosure:</strong> Your PIN is stored locally as a salted
-          PBKDF2-SHA256 hash (never plaintext). This lock deters casual viewing on a shared device
-          but does <strong>not</strong> encrypt IndexedDB records against someone with browser
-          DevTools or device file-system access. Because TimeInamo has no cloud account, forgotten
-          PINs cannot be remotely recovered—keep a regular backup before enabling.
-        </span>
-      </p>
+        <p className="settings-policy-note">
+          <Shield aria-hidden="true" />
+          <span>
+            <strong>Honest privacy disclosure:</strong> Your PIN is stored locally as a salted
+            PBKDF2-SHA256 hash (never plaintext). This lock deters casual viewing on a shared device
+            but does <strong>not</strong> encrypt IndexedDB records against someone with browser
+            DevTools or device file-system access. Because TimeInamo has no cloud account, forgotten
+            PINs cannot be remotely recovered—keep a regular backup before enabling.
+          </span>
+        </p>
+      </div>
     </section>
   )
 }

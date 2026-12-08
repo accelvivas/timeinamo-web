@@ -5,6 +5,7 @@ import { TimeOutConfirmDialog } from '../components/attendance/TimeOutConfirmDia
 import { DashboardEmptyState } from '../components/dashboard/DashboardEmptyState'
 import { LiveSessionClock } from '../components/dashboard/LiveSessionClock'
 import { Button } from '../components/ui/Button'
+import { ProfileAvatar } from '../components/ui/ProfileAvatar'
 import { StatusIndicator } from '../components/ui/StatusIndicator'
 import { useDexieLiveQuery } from '../hooks/useDexieLiveQuery'
 import { getDashboardData, type DashboardActivity } from '../services/dashboardService'
@@ -110,13 +111,27 @@ export function DashboardPage() {
   return (
     <div className="dashboard-page">
       <header className="dashboard-heading">
-        <div>
-          <p className="eyebrow">{formatWorkday(Date.now(), data.settings.timezone)}</p>
-          <h1>
-            {getGreeting(Date.now(), data.settings.timezone)}
-            {data.hideSensitiveProfile ? '' : `, ${getFirstName(data.profile.fullName)}`}
-          </h1>
-          <p>Your local work record is ready on this device.</p>
+        <div className="dashboard-heading__identity">
+          <Link
+            to="/settings#profile-section"
+            className="dashboard-avatar-link"
+            aria-label="Manage profile picture in Settings"
+          >
+            <ProfileAvatar
+              fullName={data.profile.fullName}
+              avatarDataUrl={data.profile.avatarDataUrl}
+              size="dashboard"
+              decorative
+            />
+          </Link>
+          <div>
+            <p className="eyebrow">{formatWorkday(Date.now(), data.settings.timezone)}</p>
+            <h1>
+              {getGreeting(Date.now(), data.settings.timezone)}
+              {data.hideSensitiveProfile ? '' : `, ${getFirstName(data.profile.fullName)}`}
+            </h1>
+            <p>Your local work record is ready on this device.</p>
+          </div>
         </div>
         <StatusIndicator
           tone={state === 'active' || state === 'break' ? 'success' : 'neutral'}
