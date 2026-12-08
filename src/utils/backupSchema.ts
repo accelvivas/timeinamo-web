@@ -146,6 +146,7 @@ const appSettingsBackupSchema = z
     onboardingCompleted: z.boolean(),
     preferredDateFormat: z.string().min(1).max(40),
     preferredTimeFormat: z.enum(['12-hour', '24-hour']),
+    themePreference: z.enum(['light', 'dark', 'system']).optional(),
     appLockEnabled: z.boolean().optional(),
     appLockMode: z.enum(['on-launch', 'inactivity-5m', 'inactivity-15m', 'on-background']).optional(),
     pinHashBase64: z.string().max(256).optional(),

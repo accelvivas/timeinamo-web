@@ -1,6 +1,7 @@
 import Dexie from 'dexie'
 import { database } from '../database/database'
 import type { AppSettings, Profile, WorkSettings } from '../types/domain'
+import { isValidAvatarDataUrl } from '../utils/profileAvatar'
 import {
   resolveDefaultBreakMinutes,
   settingsSchema,
@@ -137,8 +138,11 @@ async function executeSaveSettings(rawInput: SettingsFormInput): Promise<Setting
 
         const existingAppSettings = await database.appSettings.get('app')
         const appSettings: AppSettings = {
+          ...(existingAppSettings ?? {
+            id: 'app',
+            onboardingCompleted: true,
+          }),
           id: 'app',
-          onboardingCompleted: existingAppSettings?.onboardingCompleted ?? true,
           preferredDateFormat: values.preferredDateFormat,
           preferredTimeFormat: values.preferredTimeFormat,
         }
@@ -179,4 +183,63 @@ export async function saveSettings(
     })
   }
   return promise
+}
+
+let inFlightAvatarUpdate: Promise<Profile> | null = null
+
+/**
+ * Atomically updates or removes only the local profile picture without modifying
+ * name, organization, attendance sessions, or journal records.
+ */
+export async function updateProfileAvatar(
+  avatarDataUrl: string | undefined,
+): Promise<Profile> {
+  if (!isValidAvatarDataUrl(avatarDataUrl)) {
+    throw new SettingsSaveError(
+      'validation',
+      'Choose a valid JPG, PNG, or WebP profile picture.',
+    )
+  }
+
+  const run = async (): Promise<Profile> => {
+    try {
+      return await database.transaction('rw', database.profiles, async () => {
+        const existingProfile = await database.profiles.orderBy('createdAt').first()
+        if (!existingProfile) {
+          throw new SettingsSaveError(
+            'storage',
+            'Your local profile could not be found. Complete setup first.',
+          )
+        }
+
+        const now = new Date().toISOString()
+        const updatedProfile: Profile = {
+          id: existingProfile.id,
+          fullName: existingProfile.fullName,
+          ...(existingProfile.companyName ? { companyName: existingProfile.companyName } : {}),
+          ...(existingProfile.department ? { department: existingProfile.department } : {}),
+          ...(avatarDataUrl ? { avatarDataUrl } : {}),
+          createdAt: existingProfile.createdAt,
+          updatedAt: now,
+        }
+
+        await database.profiles.put(updatedProfile)
+        return updatedProfile
+      })
+    } catch (error) {
+      if (error instanceof SettingsSaveError) throw error
+      const classified = classifyStorageError(error)
+      throw new SettingsSaveError(classified.kind, classified.message, error)
+    }
+  }
+
+  const next = inFlightAvatarUpdate ? inFlightAvatarUpdate.then(run, run) : run()
+  inFlightAvatarUpdate = next
+  try {
+    return await next
+  } finally {
+    if (inFlightAvatarUpdate === next) {
+      inFlightAvatarUpdate = null
+    }
+  }
 }

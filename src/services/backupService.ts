@@ -122,6 +122,7 @@ export async function exportCompleteBackup(): Promise<{
         onboardingCompleted: entry.onboardingCompleted,
         preferredDateFormat: entry.preferredDateFormat,
         preferredTimeFormat: entry.preferredTimeFormat,
+        ...(entry.themePreference !== undefined ? { themePreference: entry.themePreference } : {}),
         ...(entry.hideSensitiveProfile !== undefined
           ? { hideSensitiveProfile: entry.hideSensitiveProfile }
           : {}),

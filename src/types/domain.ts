@@ -182,12 +182,15 @@ export interface JournalTemplate {
 }
 
 export type AppLockMode = 'on-launch' | 'inactivity-5m' | 'inactivity-15m' | 'on-background'
+export type ThemePreference = 'light' | 'dark' | 'system'
+export type ResolvedTheme = 'light' | 'dark'
 
 export interface AppSettings {
   id: 'app'
   onboardingCompleted: boolean
   preferredDateFormat: string
   preferredTimeFormat: '12-hour' | '24-hour'
+  themePreference?: ThemePreference
   appLockEnabled?: boolean
   appLockMode?: AppLockMode
   pinHashBase64?: string

@@ -11,8 +11,11 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { useLocation } from 'react-router-dom'
+import { AppearanceSection } from '../components/settings/AppearanceSection'
 import { DataBackupSection } from '../components/settings/DataBackupSection'
 import { PrivacyLockSection } from '../components/settings/PrivacyLockSection'
+import { ProfilePhotoManager } from '../components/settings/ProfilePhotoManager'
 import { Button } from '../components/ui/Button'
 import { InputField } from '../components/ui/InputField'
 import { PageSectionHeader } from '../components/ui/PageSectionHeader'
@@ -106,6 +109,7 @@ function toFormValues(snapshot: SettingsSnapshot): SettingsFormInput {
 
 export function SettingsPage() {
   const snapshotQuery = useDexieLiveQuery(getSettingsSnapshot, [])
+  const location = useLocation()
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [hydratedVersion, setHydratedVersion] = useState<string | null>(null)
@@ -137,6 +141,13 @@ export function SettingsPage() {
     }
   }, [snapshot, hydratedVersion, isDirty, reset])
 
+  useEffect(() => {
+    if (location.hash === '#profile-section' && snapshot) {
+      const target = document.getElementById('profile-section')
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [location.hash, snapshot])
+
   if (snapshotQuery.status === 'loading') {
     return (
       <section className="loading-state" role="status">
@@ -164,6 +175,7 @@ export function SettingsPage() {
     try {
       const formPayload: SettingsFormInput = {
         ...validated,
+        avatarDataUrl: snapshot.profile.avatarDataUrl,
         companyName: validated.companyName ?? '',
         department: validated.department ?? '',
         internshipStartDate: validated.internshipStartDate ?? '',
@@ -229,12 +241,18 @@ export function SettingsPage() {
       )}
 
       <form className="settings-form" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <fieldset className="form-section">
+        <fieldset id="profile-section" className="form-section">
           <legend>Local profile</legend>
           <p className="form-section__description">
             Used only on this device for greetings, local correction labels, and personal summaries.
             Optional fields may be left blank without affecting Time In or Time Out.
           </p>
+          <ProfilePhotoManager
+            profile={snapshot.profile}
+            onAvatarUpdated={(updated) => {
+              setValue('avatarDataUrl', updated.avatarDataUrl, { shouldDirty: false })
+            }}
+          />
           <div className="form-grid">
             <InputField
               label="Display name"
@@ -490,6 +508,8 @@ export function SettingsPage() {
           </div>
         </dl>
       </section>
+
+      <AppearanceSection />
 
       <PrivacyLockSection appSettings={snapshot.appSettings} />
 

@@ -1,22 +1,53 @@
+import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { OnboardingGuard } from '../components/OnboardingGuard'
+import { RouteLoadingBoundary } from '../components/RouteLoadingBoundary'
 import { AppLayout } from '../layouts/AppLayout'
-import { AttendancePage } from '../pages/AttendancePage'
-import { DashboardPage } from '../pages/DashboardPage'
-import { JournalPage } from '../pages/JournalPage'
-import { NotFoundPage } from '../pages/NotFoundPage'
-import { OnboardingCompletePage } from '../pages/OnboardingCompletePage'
-import { OnboardingPreferencesPage } from '../pages/OnboardingPreferencesPage'
-import { OnboardingProfilePage } from '../pages/OnboardingProfilePage'
-import { ProgressPage } from '../pages/ProgressPage'
-import { ReportsPage } from '../pages/ReportsPage'
-import { SettingsPage } from '../pages/SettingsPage'
-import { WelcomePage } from '../pages/WelcomePage'
+
+const DashboardPage = lazy(() =>
+  import('../pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+)
+const AttendancePage = lazy(() =>
+  import('../pages/AttendancePage').then((m) => ({ default: m.AttendancePage })),
+)
+const JournalPage = lazy(() =>
+  import('../pages/JournalPage').then((m) => ({ default: m.JournalPage })),
+)
+const ProgressPage = lazy(() =>
+  import('../pages/ProgressPage').then((m) => ({ default: m.ProgressPage })),
+)
+const ReportsPage = lazy(() =>
+  import('../pages/ReportsPage').then((m) => ({ default: m.ReportsPage })),
+)
+const SettingsPage = lazy(() =>
+  import('../pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+)
+const WelcomePage = lazy(() =>
+  import('../pages/WelcomePage').then((m) => ({ default: m.WelcomePage })),
+)
+const OnboardingProfilePage = lazy(() =>
+  import('../pages/OnboardingProfilePage').then((m) => ({ default: m.OnboardingProfilePage })),
+)
+const OnboardingPreferencesPage = lazy(() =>
+  import('../pages/OnboardingPreferencesPage').then((m) => ({
+    default: m.OnboardingPreferencesPage,
+  })),
+)
+const OnboardingCompletePage = lazy(() =>
+  import('../pages/OnboardingCompletePage').then((m) => ({ default: m.OnboardingCompletePage })),
+)
+const NotFoundPage = lazy(() =>
+  import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
+)
 
 export const router = createBrowserRouter([
   {
     path: '/welcome',
-    element: <WelcomePage />,
+    element: (
+      <RouteLoadingBoundary>
+        <WelcomePage />
+      </RouteLoadingBoundary>
+    ),
   },
   {
     path: '/onboarding',
@@ -24,15 +55,27 @@ export const router = createBrowserRouter([
   },
   {
     path: '/onboarding/profile',
-    element: <OnboardingProfilePage />,
+    element: (
+      <RouteLoadingBoundary>
+        <OnboardingProfilePage />
+      </RouteLoadingBoundary>
+    ),
   },
   {
     path: '/onboarding/preferences',
-    element: <OnboardingPreferencesPage />,
+    element: (
+      <RouteLoadingBoundary>
+        <OnboardingPreferencesPage />
+      </RouteLoadingBoundary>
+    ),
   },
   {
     path: '/onboarding/complete',
-    element: <OnboardingCompletePage />,
+    element: (
+      <RouteLoadingBoundary>
+        <OnboardingCompletePage />
+      </RouteLoadingBoundary>
+    ),
   },
   {
     element: <OnboardingGuard />,
