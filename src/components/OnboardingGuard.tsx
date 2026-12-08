@@ -13,8 +13,12 @@ export function OnboardingGuard() {
     return <SetupStateScreen state="error" />
   }
 
+  if (setup.snapshot.status === 'malformed') {
+    return <Navigate to="/onboarding/profile" replace />
+  }
+
   if (setup.snapshot.status !== 'complete') {
-    return <Navigate to="/onboarding" replace />
+    return <Navigate to="/welcome" replace />
   }
 
   return <Outlet />

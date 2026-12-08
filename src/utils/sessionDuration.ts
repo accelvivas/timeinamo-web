@@ -10,6 +10,7 @@ export const UNUSUAL_SESSION_THRESHOLD_MS = 16 * 60 * 60 * 1000
 export interface SessionDurationSelection {
   grossMilliseconds: number
   unpaidBreakMilliseconds: number
+  paidBreakMilliseconds: number
   creditedMilliseconds: number
   hasInvalidTimestamps: boolean
 }
@@ -22,21 +23,29 @@ export function selectSessionDurations(
   const start = parseInstant(session.timeIn)
   const end = session.status === 'completed' ? parseInstant(session.timeOut ?? '') : now
   if (start === null || end === null || !Number.isFinite(now) || end < start) {
-    return { grossMilliseconds: 0, unpaidBreakMilliseconds: 0, creditedMilliseconds: 0, hasInvalidTimestamps: true }
+    return {
+      grossMilliseconds: 0,
+      unpaidBreakMilliseconds: 0,
+      paidBreakMilliseconds: 0,
+      creditedMilliseconds: 0,
+      hasInvalidTimestamps: true,
+    }
   }
 
   const grossMilliseconds = end - start
   let hasInvalidTimestamps = false
   let unpaidBreakMilliseconds = 0
+  let paidBreakMilliseconds = 0
 
   if ((session.breakDeductionMode ?? 'tracked') === 'configured') {
     unpaidBreakMilliseconds = Math.min(grossMilliseconds, Math.max(0, session.breakMinutes) * 60_000)
   } else {
     for (const event of breakEvents) {
       const breakStart = parseInstant(event.startTime)
-      const breakEnd = event.status === 'open' && session.status === 'in-progress'
-        ? end
-        : parseInstant(event.endTime ?? '')
+      const breakEnd =
+        event.status === 'open' && session.status === 'in-progress'
+          ? end
+          : parseInstant(event.endTime ?? '')
       if (breakStart === null || breakEnd === null || breakEnd < breakStart) {
         hasInvalidTimestamps = true
         continue
@@ -47,14 +56,21 @@ export function selectSessionDurations(
         hasInvalidTimestamps = true
         continue
       }
-      unpaidBreakMilliseconds += clampedEnd - clampedStart
+      const duration = clampedEnd - clampedStart
+      if (event.breakType === 'paid') {
+        paidBreakMilliseconds += duration
+      } else {
+        unpaidBreakMilliseconds += duration
+      }
     }
     unpaidBreakMilliseconds = Math.min(grossMilliseconds, unpaidBreakMilliseconds)
+    paidBreakMilliseconds = Math.min(grossMilliseconds, paidBreakMilliseconds)
   }
 
   return {
     grossMilliseconds,
     unpaidBreakMilliseconds,
+    paidBreakMilliseconds,
     creditedMilliseconds: Math.max(0, grossMilliseconds - unpaidBreakMilliseconds),
     hasInvalidTimestamps,
   }

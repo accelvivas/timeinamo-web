@@ -1,6 +1,11 @@
+import { liveQuery } from 'dexie'
 import { useEffect, useState } from 'react'
 import { useDatabaseStatus } from './useDatabaseStatus'
-import { getFreshSetupDefaults, loadLocalSetupState, type LocalSetupSnapshot } from '../services/localSetupState'
+import {
+  getFreshSetupDefaults,
+  loadLocalSetupState,
+  type LocalSetupSnapshot,
+} from '../services/localSetupState'
 
 type SetupLoadState =
   | { phase: 'loading' }
@@ -12,17 +17,14 @@ export function useLocalSetupState() {
   const [queryState, setQueryState] = useState<SetupLoadState>({ phase: 'loading' })
 
   useEffect(() => {
-    let active = true
+    if (databaseStatus !== 'ready') return
 
-    if (databaseStatus !== 'ready') {
-      return () => { active = false }
-    }
+    const subscription = liveQuery(loadLocalSetupState).subscribe({
+      next: (snapshot) => setQueryState({ phase: 'ready', snapshot }),
+      error: (error: unknown) => setQueryState({ phase: 'error', error }),
+    })
 
-    loadLocalSetupState()
-      .then((snapshot) => active && setQueryState({ phase: 'ready', snapshot }))
-      .catch((error: unknown) => active && setQueryState({ phase: 'error', error }))
-
-    return () => { active = false }
+    return () => subscription.unsubscribe()
   }, [databaseStatus])
 
   if (databaseStatus === 'initializing') return { phase: 'loading' } as const

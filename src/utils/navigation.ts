@@ -1,5 +1,12 @@
 import type { LucideIcon } from 'lucide-react'
-import { BookOpenText, ChartNoAxesColumnIncreasing, Clock3, House, Settings } from 'lucide-react'
+import {
+  BookOpenText,
+  ChartNoAxesColumnIncreasing,
+  Clock3,
+  FileText,
+  House,
+  Settings,
+} from 'lucide-react'
 
 export interface NavigationItem {
   label: string
@@ -12,6 +19,7 @@ export const navigationItems: NavigationItem[] = [
   { label: 'Attendance', path: '/attendance', icon: Clock3 },
   { label: 'Journal', path: '/journal', icon: BookOpenText },
   { label: 'Progress', path: '/progress', icon: ChartNoAxesColumnIncreasing },
+  { label: 'Reports', path: '/reports', icon: FileText },
   { label: 'Settings', path: '/settings', icon: Settings },
 ]
 

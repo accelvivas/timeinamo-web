@@ -1,5 +1,6 @@
 import { database } from '../database/database'
 import type { ActivityLog, AttendanceSession, BreakEvent, Profile, WorkSettings } from '../types/domain'
+import { summarizeAttendanceAccounting } from '../utils/attendanceAccounting'
 import { getLocalDateKey, parseInstant } from '../utils/dateTime'
 import { roundToSummaryMinutes, selectSessionDurations } from '../utils/sessionDuration'
 
@@ -19,6 +20,7 @@ export interface DashboardData {
   todayCompletedMilliseconds: number
   totalCreditedMilliseconds: number
   completedToday: boolean
+  hideSensitiveProfile: boolean
   recentActivities: DashboardActivity[]
 }
 
@@ -72,14 +74,11 @@ export async function getDashboardData(): Promise<DashboardData | undefined> {
   const today = getLocalDateKey(Date.now(), settings.timezone)
   const completedSessions = sessions.filter((session) => session.status === 'completed')
   const activeSession = sessions.find((session) => session.status === 'in-progress')
-  let todayCompletedMilliseconds = 0
-  let totalCreditedMilliseconds = 0
-
-  for (const session of completedSessions) {
-    const duration = selectSessionDurations(session, breaksBySession.get(session.id) ?? [])
-    totalCreditedMilliseconds += duration.creditedMilliseconds
-    if (session.workDate === today) todayCompletedMilliseconds += duration.creditedMilliseconds
-  }
+  const accounting = summarizeAttendanceAccounting(sessions, breaksBySession, {
+    timezone: settings.timezone,
+    requiredHours: settings.requiredHours,
+    todayDateKey: today,
+  })
 
   const recentActivities = [
     ...completedSessions.map((session) => toAttendanceActivity(session, breaksBySession.get(session.id) ?? [])),
@@ -89,14 +88,17 @@ export async function getDashboardData(): Promise<DashboardData | undefined> {
     .sort((left, right) => Date.parse(right.timestamp) - Date.parse(left.timestamp))
     .slice(0, 5)
 
+  const appSettings = await database.appSettings.get('app')
+
   return {
     profile,
     settings,
     activeSession,
     activeBreakEvents: activeSession ? breaksBySession.get(activeSession.id) ?? [] : [],
-    todayCompletedMilliseconds,
-    totalCreditedMilliseconds,
-    completedToday: completedSessions.some((session) => session.workDate === today),
+    todayCompletedMilliseconds: accounting.todayCompletedMilliseconds,
+    totalCreditedMilliseconds: accounting.totalCreditedMilliseconds,
+    completedToday: accounting.completedToday,
+    hideSensitiveProfile: Boolean(appSettings?.hideSensitiveProfile),
     recentActivities,
   }
 }
